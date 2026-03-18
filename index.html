@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Golden Dragon Chinese Restaurant - Menu Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600;700&display=swap");
+
+      :root {
+        --gold: #d4af37;
+        --dragon-red: #8b0000;
+      }
+
+      body { font-family: "Poppins", sans-serif; overflow-x: hidden; }
+      h1, h2, h3 { font-family: "Playfair Display", serif; }
+
+      .hero-bg {
+        background: #121212;
+        background-image: radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.15) 0%, transparent 50%),
+                          radial-gradient(circle at 80% 70%, rgba(139, 0, 0, 0.2) 0%, transparent 50%);
+      }
+
+      .chinese-pattern::before {
+        content: ""; position: fixed; inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18h2.5V20.5H20zM0 20.5V18h2.5V20.5H0zM20 0.5V-2h2.5V0.5H20zM0 0.5V-2h2.5V0.5H0z' fill='%23d4af37' fill-opacity='0.03'/%3E%3C/svg%3E");
+        z-index: -1;
+      }
+
+      .lantern { animation: float 4s ease-in-out infinite; }
+      @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(-2deg); }
+        50% { transform: translateY(-15px) rotate(2deg); }
+      }
+
+      .tab-active { background-color: white !important; color: #dc2626 !important; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); }
+      .glass-nav { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(212, 175, 55, 0.2); }
+      
+      .menu-card { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+      .menu-card:hover { transform: translateY(-8px); }
+
+      .modal-blur { backdrop-filter: blur(8px); transition: all 0.3s ease; }
+      .about-card {
+        background: linear-gradient(135deg, #ffffff 0%, #fff9f0 100%);
+        border: 2px solid var(--gold);
+        box-shadow: 0 25px 50px -12px rgba(212, 175, 55, 0.25);
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50 chinese-pattern">
+    
+    <nav class="fixed top-0 w-full z-[60] glass-nav">
+      <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-red-700 rounded-lg flex items-center justify-center shadow-lg">
+            <i class="fas fa-dragon text-yellow-500"></i>
+          </div>
+          <span class="font-bold text-xl tracking-tight text-slate-800 uppercase tracking-widest">Golden Dragon</span>
+        </div>
+
+        <div class="hidden md:flex space-x-8 font-medium">
+          <a href="#hero" class="hover:text-red-600 transition">Home</a>
+          <a href="#menu" class="hover:text-red-600 transition">Menu</a>
+          <button onclick="toggleAboutModal()" class="hover:text-red-600 transition font-bold text-red-700">About</button>
+        </div>
+
+        <button onclick="toggleMobileMenu()" class="md:hidden text-2xl text-slate-800">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+
+      <div id="mobileMenu" class="hidden absolute top-full left-0 w-full bg-white border-b border-gray-100 flex-col p-6 space-y-4 shadow-xl md:hidden">
+        <a href="#hero" onclick="toggleMobileMenu()" class="text-lg font-medium border-b pb-2">Home</a>
+        <a href="#menu" onclick="toggleMobileMenu()" class="text-lg font-medium border-b pb-2">Menu</a>
+        <button onclick="toggleAboutModal(); toggleMobileMenu();" class="text-left text-lg font-bold text-red-700 border-b pb-2">About</button>
+      </div>
+    </nav>
+
+    <div id="aboutModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 modal-blur bg-black/40 opacity-0">
+      <div class="about-card modal-content relative max-w-2xl w-full rounded-[2.5rem] p-8 md:p-12 overflow-hidden transform scale-90 transition-all">
+        <div class="relative z-10 text-center">
+            <h2 class="text-3xl font-bold mb-6 italic text-red-800">Our Story</h2>
+            <p class="text-slate-700 mb-6">Golden Dragon Chinese Restaurant telah menyajikan kehangatan masakan Chinese otentik sejak 1998 di jantung kota. Dengan resep turun-temurun dan bahan berkualitas terbaik, setiap hidangan kami menghadirkan cita rasa khas yang kaya, autentik, dan penuh kenangan.</p>
+            <button onclick="toggleAboutModal()" class="px-8 py-2 bg-red-700 text-white rounded-full">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="floatingCart" class="fixed bottom-6 right-6 w-16 h-16 bg-red-600 text-white rounded-full shadow-2xl flex items-center justify-center text-2xl cursor-pointer z-50 scale-0 transition-transform duration-300" onclick="toggleCart()">
+      <i class="fas fa-shopping-basket"></i>
+      <span id="cartCount" class="absolute -top-1 -right-1 bg-yellow-500 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold border-2 border-white">0</span>
+    </div>
+
+    <div id="cartSidebar" class="fixed right-0 top-0 h-full w-full sm:w-[400px] bg-white shadow-2xl translate-x-full transition-transform duration-500 z-[70] flex flex-col">
+      <div class="p-6 border-b flex justify-between items-center bg-red-700 text-white">
+        <h2 class="text-xl font-bold"><i class="fas fa-receipt mr-2"></i>Pesanan Anda</h2>
+        <button onclick="toggleCart()" class="text-2xl hover:rotate-90 transition-transform"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="cartItems" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+      <div class="p-6 border-t bg-gray-50">
+        <div class="flex justify-between text-xl font-bold mb-6">
+          <span>Total Estimasi:</span>
+          <span id="cartTotal" class="text-red-600">Rp 0</span>
+        </div>
+        <button onclick="showOrderForm()" class="w-full bg-red-600 text-white py-4 rounded-2xl font-bold hover:bg-red-700 shadow-lg transition-all active:scale-95">Lanjut ke Pembayaran</button>
+      </div>
+    </div>
+    <div id="overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[65] hidden opacity-0 transition-opacity" onclick="toggleCart()"></div>
+
+    <section id="hero" class="hero-bg min-h-screen flex items-center pt-20 relative overflow-hidden">
+      <div class="container mx-auto px-6 relative z-10 text-center md:text-left">
+        <div class="max-w-3xl">
+          <h1 class="text-5xl md:text-8xl font-bold text-white mb-6 leading-tight">Authentic <br /><span class="text-yellow-500 italic">Chinese</span> Soul</h1>
+          <p class="text-gray-300 text-lg md:text-xl mb-10 leading-relaxed max-w-xl">Nikmati keajaiban bumbu rahasia dari resep warisan dinasti masa lalu dalam setiap suapan hidangan kami.</p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+            <a href="#menu" class="px-10 py-4 bg-red-600 text-white rounded-full font-bold text-lg hover:bg-red-700 transition shadow-xl text-center">Jelajahi Menu</a>
+            <button onclick="showOrderForm()" class="px-10 py-4 border-2 border-yellow-500 text-yellow-500 rounded-full font-bold text-lg hover:bg-yellow-500 hover:text-red-900 transition text-center text-center">Booking Meja</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="menu" class="py-24">
+      <div class="container mx-auto px-6">
+        <div class="text-center mb-16">
+          <h2 class="text-4xl md:text-5xl font-bold text-slate-800 mb-4">Pilihan Menu Utama</h2>
+          <div class="w-24 h-1.5 bg-red-600 mx-auto rounded-full"></div>
+        </div>
+        
+        <div class="flex flex-col md:flex-row gap-6 mb-12 items-center justify-between">
+          <div class="flex bg-gray-200 p-1.5 rounded-2xl overflow-x-auto w-full md:w-auto no-scrollbar">
+            <button class="menu-tab tab-active px-6 py-2.5 rounded-xl font-bold" data-category="makanan">Makanan</button>
+            <button class="menu-tab px-6 py-2.5 rounded-xl font-bold text-gray-500" data-category="minuman">Minuman</button>
+            <button class="menu-tab px-6 py-2.5 rounded-xl font-bold text-gray-500" data-category="snack">Snack</button>
+          </div>
+          <div class="flex gap-4">
+             <input type="text" id="searchInput" placeholder="Cari..." class="px-4 py-2 rounded-xl ring-1 ring-gray-200 focus:ring-red-500 outline-none" />
+             <select id="priceFilter" class="px-4 py-2 rounded-xl ring-1 ring-gray-200 outline-none">
+                 <option value="all">Semua Harga</option>
+                 <option value="low">Di bawah 30rb</option>
+                 <option value="mid">30rb - 50rb</option>
+                 <option value="high">Di atas 50rb</option>
+             </select>
+          </div>
+        </div>
+        <div id="menuContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+      </div>
+    </section>
+
+    <div id="orderModal" class="fixed inset-0 bg-black/70 z-[80] hidden flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-8 w-full max-w-lg shadow-2xl">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-2xl font-bold text-slate-800">Konfirmasi Pesanan</h3>
+          <button onclick="closeOrderForm()" class="text-gray-400 hover:text-red-600"><i class="fas fa-times text-xl"></i></button>
+        </div>
+        <form id="orderForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold mb-1">Nama Lengkap</label>
+            <input type="text" id="customerName" required class="w-full p-3 bg-gray-50 border rounded-xl outline-none focus:border-red-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold mb-1 text-slate-800">Area Meja</label>
+              <select id="tableName" class="w-full p-3 bg-gray-50 border rounded-xl outline-none focus:border-red-500">
+                <option>Indoor (AC)</option>
+                <option>Outdoor</option>
+                <option>VIP Room</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">No. Meja</label>
+              <input type="number" id="tableNumber" required class="w-full p-3 bg-gray-50 border rounded-xl outline-none focus:border-red-500" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1">Metode Pembayaran</label>
+            <select id="paymentMethod" required class="w-full p-3 bg-gray-50 border rounded-xl outline-none focus:border-red-500">
+              <option value="">Pilih Metode Pembayaran</option>
+              <option value="QRIS">QRIS (Bayar Sekarang)</option>
+              <option value="Cash">Cash (Bayar di Kasir)</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full bg-red-600 text-white py-4 rounded-xl font-bold mt-4 shadow-lg transition">Pesan Sekarang</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="qrisModal" class="fixed inset-0 bg-black/80 z-[110] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+      <div class="bg-white rounded-[30px] p-8 w-full max-w-sm text-center shadow-2xl transform scale-100 transition-transform">
+        <h2 class="text-2xl font-bold mb-4 text-slate-800">Scan QRIS</h2>
+        <p class="text-gray-500 mb-6 text-sm">Silakan selesaikan pembayaran untuk mendapatkan nomor antrian.</p>
+        
+        <div class="bg-slate-50 p-4 rounded-2xl mb-6 border-2 border-dashed border-red-200">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=GoldenDragonPayment" class="mx-auto rounded-lg shadow-sm" alt="QRIS Dummy" />
+            <p class="mt-4 font-bold text-red-600" id="totalQris">Total: Rp 0</p>
+        </div>
+
+        <button onclick="confirmPayment()" class="w-full bg-green-600 text-white py-4 rounded-xl font-bold hover:bg-green-700 transition shadow-lg">
+          Saya Sudah Bayar
+        </button>
+      </div>
+    </div>
+
+    <div id="successModal" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center p-4">
+      <div class="bg-white rounded-[40px] p-10 w-full max-w-sm text-center shadow-2xl">
+        <div class="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl"><i class="fas fa-check"></i></div>
+        <h2 class="text-2xl font-bold mb-2">Terima Kasih!</h2>
+        <p class="text-gray-500 mb-6">Pesanan Anda telah diterima oleh dapur kami.</p>
+        <div class="bg-slate-100 p-6 rounded-3xl mb-6">
+          <span class="text-sm text-gray-500 block mb-1">Nomor Antrian</span>
+          <span id="queueNumber" class="text-5xl font-black text-red-600">GD-000</span>
+        </div>
+        <button onclick="location.reload()" class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold shadow-lg">Tutup</button>
+      </div>
+    </div>
+
+    <footer class="bg-slate-900 text-white py-12">
+        <div class="container mx-auto px-6 text-center text-gray-500 text-sm italic uppercase tracking-widest">© 2026 Golden Dragon Restaurant</div>
+    </footer>
+
+    <script>
+      const menuData = {
+    makanan: [
+        {name:"Nasi Goreng Seafood",price:45000,img:"assets/images/nasgor.jpg"},
+        {name:"Mie Goreng Seafood",price:40000,img:"assets/images/mie.jpg"},
+        {name:"Capcay Kuah",price:38000,img:"assets/images/capcay.jpg"},
+        {name:"Ayam Kung Pao",price:50000,img:"assets/images/kungpao.jpg"},
+        {name:"Sapi Lada Hitam",price:60000,img:"assets/images/sapiladahitam.jpg"},
+        {name:"Bebek Peking",price:85000,img:"assets/images/bebek.jpg"}
+    ],
+
+    minuman: [
+        {name:"Chinese Tea",price:12000,img:"assets/images/chinesetea.jpg"},
+        {name:"Lemon Tea",price:15000,img:"assets/images/lemontea.jpg"},
+        {name:"Lychee Tea",price:18000,img:"assets/images/lychee.jpg"},
+        {name:"Milk Tea",price:22000,img:"assets/images/milktea.jpg"},
+        {name:"Green Tea Latte",price:25000,img:"assets/images/greentea.jpg"}
+    ],
+
+    snack: [
+        {name:"Siomay",price:20000,img:"assets/images/siomay.jpg"},
+        {name:"Hakau",price:25000,img:"assets/images/hakau.jpg"},
+        {name:"Pangsit Goreng",price:22000,img:"assets/images/pangsitgoreng.jpg"},
+        {name:"Spring Roll",price:20000,img:"assets/images/springroll.jpg"}
+    ]
+}
+
+      let cart = [];
+      let currentCategory = "makanan";
+
+      function init() { renderMenu(); }
+
+      function toggleMobileMenu() {
+        const menu = document.getElementById("mobileMenu");
+        menu.classList.toggle("hidden");
+        menu.classList.toggle("flex");
+      }
+
+      function toggleAboutModal() {
+        const modal = document.getElementById("aboutModal");
+        const content = modal.querySelector(".modal-content");
+        if (modal.classList.contains("hidden")) {
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+          setTimeout(() => { modal.classList.replace("opacity-0", "opacity-100"); content.classList.replace("scale-90", "scale-100"); }, 10);
+        } else {
+          modal.classList.replace("opacity-100", "opacity-0"); content.classList.replace("scale-100", "scale-90");
+          setTimeout(() => { modal.classList.replace("flex", "hidden"); modal.classList.add("hidden"); }, 300);
+        }
+      }
+
+      function toggleCart() {
+        const sidebar = document.getElementById("cartSidebar");
+        const overlay = document.getElementById("overlay");
+        const isClosing = sidebar.classList.contains("translate-x-0");
+        if (isClosing) {
+          sidebar.classList.replace("translate-x-0", "translate-x-full"); overlay.classList.add("hidden"); overlay.classList.replace("opacity-100", "opacity-0");
+        } else {
+          sidebar.classList.replace("translate-x-full", "translate-x-0"); overlay.classList.remove("hidden");
+          setTimeout(() => overlay.classList.replace("opacity-0", "opacity-100"), 10);
+        }
+      }
+
+      function renderMenu() {
+        const container = document.getElementById("menuContainer");
+        const search = document.getElementById("searchInput").value.toLowerCase();
+        const pFilter = document.getElementById("priceFilter").value;
+        container.innerHTML = "";
+
+        let filtered = menuData[currentCategory].filter((item) => {
+          const matchSearch = item.name.toLowerCase().includes(search);
+          let matchPrice = true;
+          if (pFilter === "low") matchPrice = item.price < 30000;
+          if (pFilter === "mid") matchPrice = item.price >= 30000 && item.price <= 50000;
+          if (pFilter === "high") matchPrice = item.price > 50000;
+          return matchSearch && matchPrice;
+        });
+
+        filtered.forEach((item) => {
+          container.innerHTML += `
+            <div class="menu-card bg-white rounded-[2rem] overflow-hidden shadow-sm hover:shadow-2xl border border-gray-100">
+                <div class="relative h-56 overflow-hidden"><img src="${item.img}" class="w-full h-full object-cover"><div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-4 py-1 rounded-full font-bold text-red-600 shadow-sm">Rp ${item.price.toLocaleString()}</div></div>
+                <div class="p-6 text-center"><h3 class="text-xl font-bold text-slate-800 mb-4">${item.name}</h3><button onclick="addToCart('${item.name}', ${item.price})" class="w-full bg-slate-900 text-white py-3.5 rounded-2xl font-semibold hover:bg-red-600 transition active:scale-95">Tambah Order</button></div>
+            </div>`;
+        });
+      }
+
+      function addToCart(name, price) {
+        const existing = cart.find((i) => i.name === name);
+        if (existing) { existing.qty++; } else { cart.push({ name, price, qty: 1 }); }
+        updateCart();
+      }
+
+      function updateCart() {
+        const itemsContainer = document.getElementById("cartItems");
+        const countLabel = document.getElementById("cartCount");
+        const floatingBtn = document.getElementById("floatingCart");
+        let total = 0, count = 0;
+        itemsContainer.innerHTML = "";
+        cart.forEach((item) => {
+          total += item.price * item.qty; count += item.qty;
+          itemsContainer.innerHTML += `<div class="flex items-center justify-between bg-gray-50 p-4 rounded-2xl border border-gray-100"><div class="flex-1"><h4 class="font-bold text-slate-800 text-sm">${item.name}</h4><p class="text-xs text-red-600 font-bold">Rp ${item.price.toLocaleString()}</p></div><div class="flex items-center gap-2"><button onclick="changeQty('${item.name}', -1)" class="w-7 h-7 rounded-full bg-white flex items-center justify-center text-xs shadow-sm">-</button><span class="font-bold text-sm mx-1">${item.qty}</span><button onclick="changeQty('${item.name}', 1)" class="w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center text-xs shadow-sm">+</button></div></div>`;
+        });
+        document.getElementById("cartTotal").innerText = `Rp ${total.toLocaleString()}`;
+        document.getElementById("totalQris").innerText = `Total: Rp ${total.toLocaleString()}`;
+        countLabel.innerText = count;
+        if (count > 0) { floatingBtn.classList.replace("scale-0", "scale-100"); } else { floatingBtn.classList.replace("scale-100", "scale-0"); }
+      }
+
+      function changeQty(name, delta) {
+        const item = cart.find((i) => i.name === name);
+        if (item) { item.qty += delta; if (item.qty <= 0) cart = cart.filter((i) => i.name !== name); }
+        updateCart();
+      }
+
+      function showOrderForm() { if (cart.length === 0) return alert("Keranjang kosong!"); document.getElementById("orderModal").classList.remove("hidden"); }
+      function closeOrderForm() { document.getElementById("orderModal").classList.add("hidden"); }
+
+      document.getElementById("orderForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const method = document.getElementById("paymentMethod").value;
+        if (method === "QRIS") {
+          document.getElementById("orderModal").classList.add("hidden");
+          document.getElementById("qrisModal").classList.remove("hidden");
+        } else {
+          showFinalSuccess();
+        }
+      });
+
+      function confirmPayment() {
+        document.getElementById("qrisModal").classList.add("hidden");
+        showFinalSuccess();
+      }
+
+      function showFinalSuccess() {
+        const queue = "GD-" + Math.floor(100 + Math.random() * 900);
+        document.getElementById("queueNumber").innerText = queue;
+        document.getElementById("orderModal").classList.add("hidden");
+        document.getElementById("successModal").classList.remove("hidden");
+        cart = []; updateCart();
+      }
+
+      document.querySelectorAll(".menu-tab").forEach(tab => tab.addEventListener("click", () => {
+          document.querySelectorAll(".menu-tab").forEach(t => t.classList.remove("tab-active", "text-red-600"));
+          tab.classList.add("tab-active"); currentCategory = tab.dataset.category; renderMenu();
+      }));
+
+      document.getElementById("searchInput").addEventListener("input", renderMenu);
+      document.getElementById("priceFilter").addEventListener("change", renderMenu);
+
+      window.onload = init;
+    </script>
+  </body>
+</html>
